@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Figurative Language Bingo</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800;900&family=Mulish:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sim: #F97316;   --sim-l: #FFF7ED;
+  --met: #8B5CF6;   --met-l: #F5F3FF;
+  --hyp: #EF4444;   --hyp-l: #FEF2F2;
+  --per: #10B981;   --per-l: #ECFDF5;
+  --idi: #3B82F6;   --idi-l: #EFF6FF;
+  --all: #EC4899;   --all-l: #FDF2F8;
+  --oni: #F59E0B;   --oni-l: #FFFBEB;
+  --bg: #0F0A1E;
+  --card-bg: #1A1330;
+  --card2: #231B42;
+  --border: #2D2150;
+  --text: #F0ECFF;
+  --muted: #8B7EC8;
+  --gold: #FFD700;
+  --green: #22C55E;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Mulish', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Stars bg */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: radial-gradient(ellipse at 20% 20%, #1a0a3a 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 80%, #0a1a3a 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.stars {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 55% 25%, rgba(255,255,255,.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 75% 70%, rgba(255,255,255,.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 90% 40%, rgba(255,255,255,.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 45% 85%, rgba(255,255,255,.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 65% 5%,  rgba(255,255,255,.5) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 20% 90%, rgba(255,255,255,.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 85% 15%, rgba(255,255,255,.3) 0%, transparent 100%);
+}
+
+/* ── WRAPPER ── */
+#app { position: relative; z-index: 1; }
+
+/* ── MODE SELECT ── */
+#mode-screen {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.logo-badge {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: linear-gradient(135deg, #8B5CF6, #EC4899);
+  color: #fff;
+  font-family: 'Baloo 2', cursive;
+  font-size: 11px; font-weight: 800;
+  letter-spacing: .15em; text-transform: uppercase;
+  padding: 6px 18px;
+  border-radius: 999px;
+  margin-bottom: 20px;
+}
+
+#mode-screen h1 {
+  font-family: 'Baloo 2', cursive;
+  font-size: clamp(36px, 8vw, 72px);
+  font-weight: 900;
+  line-height: 1.05;
+  background: linear-gradient(135deg, #fff 0%, #C4B5FD 50%, #F9A8D4 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+}
+#mode-screen h2 {
+  font-size: 18px; font-weight: 600; color: var(--muted);
+  margin-bottom: 48px;
+}
+
+.mode-cards {
+  display: flex; gap: 20px; flex-wrap: wrap;
+  justify-content: center;
+}
+
+.mode-card {
+  background: var(--card-bg);
+  border: 2px solid var(--border);
+  border-radius: 24px;
+  padding: 36px 32px;
+  width: 260px;
+  cursor: pointer;
+  transition: transform .2s, border-color .2s, box-shadow .2s;
+  text-align: center;
+}
+.mode-card:hover {
+  transform: translateY(-6px);
+  border-color: #8B5CF6;
+  box-shadow: 0 12px 40px rgba(139,92,246,.3);
+}
+.mode-card .icon { font-size: 52px; margin-bottom: 14px; }
+.mode-card h3 { font-family: 'Baloo 2', cursive; font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+.mode-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+/* ── SHARED HEADER ── */
+.game-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 24px;
+  background: var(--card-bg);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 50;
+  flex-wrap: wrap; gap: 10px;
+}
+.game-header .title {
+  font-family: 'Baloo 2', cursive;
+  font-size: 20px; font-weight: 800;
+  background: linear-gradient(90deg, #C4B5FD, #F9A8D4);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.btn {
+  font-family: 'Mulish', sans-serif;
+  font-weight: 800; font-size: 13px;
+  padding: 8px 18px;
+  border-radius: 12px;
+  border: none; cursor: pointer;
+  transition: transform .15s, opacity .15s;
+}
+.btn:hover { transform: translateY(-1px); opacity: .9; }
+.btn-primary { background: linear-gradient(135deg, #8B5CF6, #EC4899); color: #fff; }
+.btn-ghost { background: var(--border); color: var(--text); }
+.btn-gold { background: linear-gradient(135deg, #F59E0B, #FFD700); color: #1a1a1a; }
+
+/* ── TEACHER MODE ── */
+#teacher-screen { display: none; }
+.teacher-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 0;
+  min-height: calc(100vh - 57px);
+}
+
+/* passage panel */
+.passage-panel {
+  padding: 28px 32px;
+  overflow-y: auto;
+}
+.passage-panel h2 {
+  font-family: 'Baloo 2', cursive;
+  font-size: 18px; font-weight: 800;
+  color: var(--muted); margin-bottom: 20px;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.passage-card {
+  background: var(--card-bg);
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  padding: 22px 24px;
+  margin-bottom: 14px;
+  cursor: pointer;
+  transition: border-color .2s, transform .15s;
+  position: relative;
+  overflow: hidden;
+}
+.passage-card::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 4px;
+}
+.passage-card:hover { transform: translateX(4px); }
+.passage-card.active { border-color: #8B5CF6; }
+.passage-card.used { opacity: .45; }
+
+.passage-card .p-type {
+  font-size: 10px; font-weight: 900; letter-spacing: .12em;
+  text-transform: uppercase; margin-bottom: 6px;
+  display: flex; align-items: center; gap: 6px;
+}
+.passage-card .p-text {
+  font-size: 15px; font-weight: 600; line-height: 1.65;
+  color: #D4CCFF;
+  margin-bottom: 10px;
+}
+.passage-card .p-meta {
+  font-size: 11px; color: var(--muted); font-weight: 700;
+}
+
+/* right sidebar */
+.teacher-sidebar {
+  background: var(--card-bg);
+  border-left: 1px solid var(--border);
+  padding: 24px 22px;
+  overflow-y: auto;
+  display: flex; flex-direction: column; gap: 20px;
+}
+
+.active-passage-display {
+  background: var(--card2);
+  border-radius: 16px;
+  padding: 18px;
+  border: 1px solid var(--border);
+}
+.active-passage-display .label {
+  font-size: 10px; font-weight: 900; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--muted);
+  margin-bottom: 10px;
+}
+.active-passage-display .big-type {
+  font-family: 'Baloo 2', cursive;
+  font-size: 22px; font-weight: 800;
+  margin-bottom: 8px;
+}
+.active-passage-display .passage-text {
+  font-size: 14px; line-height: 1.7; color: #D4CCFF;
+  margin-bottom: 12px;
+  font-style: italic;
+}
+.active-passage-display .answer-box {
+  background: rgba(139,92,246,.12);
+  border: 1px solid rgba(139,92,246,.3);
+  border-radius: 10px; padding: 12px 14px;
+}
+.active-passage-display .answer-box .a-label {
+  font-size: 10px; font-weight: 900; color: #C4B5FD;
+  letter-spacing: .1em; text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.active-passage-display .answer-box p {
+  font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.55;
+}
+
+/* discussion prompts */
+.discussion-box {
+  background: var(--card2);
+  border-radius: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+}
+.discussion-box h3 {
+  font-family: 'Baloo 2', cursive;
+  font-size: 15px; font-weight: 800; margin-bottom: 12px;
+  color: var(--gold);
+}
+.prompt-item {
+  font-size: 12px; font-weight: 700; color: #D4CCFF;
+  padding: 8px 12px;
+  background: rgba(255,215,0,.06);
+  border-radius: 8px;
+  margin-bottom: 6px;
+  line-height: 1.55;
+  border-left: 3px solid var(--gold);
+}
+
+/* called log */
+.called-log h3 {
+  font-family: 'Baloo 2', cursive;
+  font-size: 15px; font-weight: 800; margin-bottom: 12px; color: var(--muted);
+}
+.called-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.called-chip {
+  font-size: 10px; font-weight: 900; letter-spacing: .06em;
+  padding: 4px 10px; border-radius: 999px;
+  text-transform: uppercase;
+}
+
+/* ── STUDENT MODE ── */
+#student-screen { display: none; }
+.student-layout {
+  padding: 24px 20px 40px;
+  max-width: 700px; margin: 0 auto;
+}
+
+.student-top {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px; flex-wrap: wrap; gap: 10px;
+}
+.student-top .name-badge {
+  font-family: 'Baloo 2', cursive;
+  font-size: 15px; font-weight: 800;
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 6px 16px;
+  color: #C4B5FD;
+}
+.bingo-counter {
+  font-family: 'Baloo 2', cursive;
+  font-size: 14px; font-weight: 800;
+  background: linear-gradient(135deg, #F59E0B22, #F59E0B33);
+  border: 1px solid #F59E0B66;
+  border-radius: 12px; padding: 6px 16px;
+  color: var(--gold);
+}
+
+/* BINGO GRID */
+.bingo-card {
+  background: var(--card-bg);
+  border: 2px solid var(--border);
+  border-radius: 24px;
+  overflow: hidden;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 40px rgba(0,0,0,.4);
+}
+
+.bingo-header-row {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  background: linear-gradient(135deg, #8B5CF6, #EC4899);
+}
+.bingo-letter {
+  text-align: center;
+  font-family: 'Baloo 2', cursive;
+  font-size: 26px; font-weight: 900;
+  padding: 12px 4px;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0,0,0,.3);
+}
+
+.bingo-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+  background: var(--border);
+  border-top: 2px solid var(--border);
+}
+
+.bingo-cell {
+  background: var(--card2);
+  aspect-ratio: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: background .2s, transform .15s;
+  padding: 4px;
+  min-height: 80px;
+  position: relative;
+  text-align: center;
+  user-select: none;
+}
+.bingo-cell:hover:not(.free):not(.marked) {
+  background: #2D2150;
+  transform: scale(.97);
+}
+.bingo-cell .cell-type {
+  font-size: 9px; font-weight: 900; letter-spacing: .08em;
+  text-transform: uppercase; line-height: 1.1;
+  margin-bottom: 3px;
+}
+.bingo-cell .cell-emoji { font-size: 18px; margin-bottom: 2px; }
+.bingo-cell .cell-word {
+  font-size: 9px; font-weight: 700; color: var(--muted);
+  line-height: 1.2;
+}
+
+/* FREE space */
+.bingo-cell.free {
+  background: linear-gradient(135deg, #8B5CF6, #EC4899);
+  cursor: default;
+}
+.bingo-cell.free .star { font-size: 28px; }
+
+/* MARKED */
+.bingo-cell.marked {
+  cursor: default;
+}
+.bingo-cell.marked::after {
+  content: '✓';
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; font-weight: 900;
+  color: rgba(255,255,255,.25);
+  background: rgba(34,197,94,.85);
+  border-radius: 0;
+}
+
+/* BINGO WIN */
+.bingo-cell.bingo-line {
+  animation: bingo-pulse .6s ease infinite alternate;
+}
+@keyframes bingo-pulse {
+  from { background: #16803a; }
+  to   { background: #22C55E; }
+}
+
+/* passage display for student */
+.student-passage {
+  background: var(--card-bg);
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  padding: 22px 24px;
+  margin-bottom: 20px;
+}
+.student-passage .sp-label {
+  font-size: 10px; font-weight: 900; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+}
+.student-passage .sp-text {
+  font-family: 'Baloo 2', cursive;
+  font-size: 18px; font-weight: 700; line-height: 1.55;
+  color: #E9E3FF; font-style: italic;
+  text-align: center;
+}
+.student-passage.empty .sp-text {
+  color: var(--muted); font-size: 14px; font-style: normal;
+}
+
+/* mark modal */
+#mark-modal {
+  display: none;
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(0,0,0,.7);
+  align-items: center; justify-content: center;
+  padding: 20px;
+}
+#mark-modal.open { display: flex; }
+.modal-box {
+  background: var(--card-bg);
+  border: 2px solid var(--border);
+  border-radius: 24px;
+  padding: 28px;
+  max-width: 460px; width: 100%;
+  animation: modal-in .2s ease;
+}
+@keyframes modal-in {
+  from { transform: scale(.92); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+.modal-box h3 {
+  font-family: 'Baloo 2', cursive;
+  font-size: 20px; font-weight: 800;
+  margin-bottom: 6px;
+}
+.modal-box .modal-passage {
+  font-size: 14px; font-style: italic; color: #C4B5FD;
+  background: rgba(139,92,246,.1);
+  border-radius: 10px; padding: 12px 14px;
+  margin: 12px 0; line-height: 1.6;
+}
+.modal-box label {
+  display: block; font-size: 12px; font-weight: 800;
+  color: var(--muted); margin-bottom: 6px; letter-spacing: .08em; text-transform: uppercase;
+}
+.modal-box textarea {
+  width: 100%; background: var(--card2); border: 1px solid var(--border);
+  border-radius: 12px; color: var(--text); font-family: 'Mulish', sans-serif;
+  font-size: 14px; padding: 12px 14px; resize: vertical; min-height: 80px;
+  margin-bottom: 16px;
+}
+.modal-box textarea:focus { outline: 1px solid #8B5CF6; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+/* WIN OVERLAY */
+#win-overlay {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,.85);
+  align-items: center; justify-content: center;
+  flex-direction: column; text-align: center; padding: 40px;
+}
+#win-overlay.open { display: flex; }
+#win-overlay h1 {
+  font-family: 'Baloo 2', cursive;
+  font-size: clamp(48px, 10vw, 88px); font-weight: 900;
+  background: linear-gradient(135deg, var(--gold), #FFF, var(--gold));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 2s linear infinite;
+  background-size: 200% auto;
+}
+@keyframes shimmer {
+  to { background-position: 200% center; }
+}
+#win-overlay p { font-size: 18px; color: var(--muted); margin: 12px 0 28px; }
+.confetti { font-size: 60px; margin-bottom: 10px; animation: bounce 1s ease infinite alternate; }
+@keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-16px); } }
+
+/* type colors */
+.t-sim { color: var(--sim); }  .bg-sim { background: var(--sim-l); color: var(--sim); }
+.t-met { color: var(--met); }  .bg-met { background: var(--met-l); color: var(--met); }
+.t-hyp { color: var(--hyp); }  .bg-hyp { background: var(--hyp-l); color: var(--hyp); }
+.t-per { color: var(--per); }  .bg-per { background: var(--per-l); color: var(--per); }
+.t-idi { color: var(--idi); }  .bg-idi { background: var(--idi-l); color: var(--idi); }
+.t-all { color: var(--all); }  .bg-all { background: var(--all-l); color: var(--all); }
+.t-oni { color: var(--oni); }  .bg-oni { background: var(--oni-l); color: var(--oni); }
+
+.bar-sim { background: var(--sim); }
+.bar-met { background: var(--met); }
+.bar-hyp { background: var(--hyp); }
+.bar-per { background: var(--per); }
+.bar-idi { background: var(--idi); }
+.bar-all { background: var(--all); }
+.bar-oni { background: var(--oni); }
+
+/* name input screen */
+#name-screen {
+  display: none; min-height: 100vh;
+  align-items: center; justify-content: center;
+  padding: 40px 20px;
+  flex-direction: column; text-align: center;
+}
+#name-screen h2 {
+  font-family: 'Baloo 2', cursive;
+  font-size: 32px; font-weight: 900;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, #C4B5FD, #F9A8D4);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+#name-screen p { color: var(--muted); margin-bottom: 28px; }
+#name-input {
+  background: var(--card-bg); border: 2px solid var(--border);
+  color: var(--text); font-family: 'Baloo 2', cursive;
+  font-size: 20px; padding: 14px 22px;
+  border-radius: 16px; text-align: center;
+  width: 100%; max-width: 320px;
+  margin-bottom: 16px;
+}
+#name-input:focus { outline: 2px solid #8B5CF6; }
+
+/* type legend bar */
+.legend-bar {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin-bottom: 16px;
+}
+.legend-pill {
+  font-size: 10px; font-weight: 900; letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 4px 12px; border-radius: 999px;
+}
+
+@media (max-width: 640px) {
+  .teacher-layout { grid-template-columns: 1fr; }
+  .teacher-sidebar { border-left: none; border-top: 1px solid var(--border); }
+  .bingo-cell { min-height: 60px; }
+  .bingo-cell .cell-emoji { font-size: 14px; }
+  .bingo-cell .cell-type { font-size: 8px; }
+}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div id="app">
+
+<!-- MODE SELECT -->
+<div id="mode-screen">
+  <div class="logo-badge">🎓 5th Grade ELA</div>
+  <h1>Figurative<br>Language Bingo</h1>
+  <h2>Choose your role to begin</h2>
+  <div class="mode-cards">
+    <div class="mode-card" onclick="enterTeacher()">
+      <div class="icon">👩‍🏫</div>
+      <h3>Teacher Mode</h3>
+      <p>Read passages aloud, reveal answers, and guide class discussions after each round.</p>
+    </div>
+    <div class="mode-card" onclick="enterStudent()">
+      <div class="icon">🎮</div>
+      <h3>Student Mode</h3>
+      <p>Get your randomized Bingo card, mark squares as you identify figurative language.</p>
+    </div>
+  </div>
+</div>
+
+<!-- NAME SCREEN -->
+<div id="name-screen">
+  <h2>What's your name?</h2>
+  <p>We'll put it on your Bingo card!</p>
+  <input id="name-input" type="text" placeholder="Your first name..." maxlength="20" />
+  <button class="btn btn-primary" onclick="startStudent()" style="width:100%;max-width:320px;padding:14px;">Let's Play! 🎉</button>
+</div>
+
+<!-- TEACHER SCREEN -->
+<div id="teacher-screen">
+  <div class="game-header">
+    <span class="title">🎓 Teacher Dashboard</span>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span id="t-progress" style="font-size:12px;color:var(--muted);font-weight:700;">0 / 24 read</span>
+      <button class="btn btn-ghost" onclick="showMode()">← Back</button>
+    </div>
+  </div>
+  <div class="teacher-layout">
+    <div class="passage-panel">
+      <h2>📖 Passages — click to select</h2>
+      <div id="passage-list"></div>
+    </div>
+    <div class="teacher-sidebar">
+      <div class="active-passage-display" id="active-display">
+        <div class="label">Currently Reading</div>
+        <div class="big-type" id="active-type" style="color:var(--muted);">—</div>
+        <div class="passage-text" id="active-text" style="color:var(--muted);font-style:normal;">Select a passage on the left to begin.</div>
+        <div class="answer-box" id="active-answer" style="display:none;">
+          <div class="a-label">✅ Teacher Answer Key</div>
+          <p id="active-answer-text"></p>
+        </div>
+      </div>
+      <div class="discussion-box" id="discussion-box" style="display:none;">
+        <h3>💬 Discussion Prompts</h3>
+        <div id="discussion-prompts"></div>
+      </div>
+      <div class="called-log">
+        <h3>Called So Far</h3>
+        <div class="called-chips" id="called-chips">
+          <span style="font-size:12px;color:var(--muted);">None yet</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STUDENT SCREEN -->
+<div id="student-screen">
+  <div class="game-header">
+    <span class="title">🎮 Figurative Language Bingo</span>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-ghost" onclick="newCard()">🔀 New Card</button>
+      <button class="btn btn-ghost" onclick="showMode()">← Exit</button>
+    </div>
+  </div>
+  <div class="student-layout">
+    <div class="student-top">
+      <span class="name-badge" id="student-name-badge">Player</span>
+      <span class="bingo-counter" id="marked-counter">0 marked</span>
+    </div>
+    <div class="student-passage empty" id="student-passage-display">
+      <div class="sp-label">Current Passage</div>
+      <div class="sp-text">Waiting for teacher to read a passage…</div>
+    </div>
+    <div class="legend-bar" id="legend-bar"></div>
+    <div class="bingo-card">
+      <div class="bingo-header-row">
+        <div class="bingo-letter">B</div>
+        <div class="bingo-letter">I</div>
+        <div class="bingo-letter">N</div>
+        <div class="bingo-letter">G</div>
+        <div class="bingo-letter">O</div>
+      </div>
+      <div class="bingo-grid" id="bingo-grid"></div>
+    </div>
+    <div style="font-size:12px;color:var(--muted);text-align:center;line-height:1.7;font-weight:600;">
+      Click a square when you can identify that figurative language type from the passage. You'll be asked to explain your thinking!
+    </div>
+  </div>
+</div>
+
+<!-- MARK MODAL -->
+<div id="mark-modal">
+  <div class="modal-box">
+    <h3 id="modal-title">Identify the Figure of Speech</h3>
+    <div class="modal-passage" id="modal-passage-text">Passage shown here</div>
+    <label>Explain the meaning in your own words:</label>
+    <textarea id="modal-explanation" placeholder="This is a ___ because..."></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmMark()">Mark It! ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- WIN OVERLAY -->
+<div id="win-overlay">
+  <div class="confetti">🎊</div>
+  <h1>BINGO!</h1>
+  <p id="win-message">Amazing! You got five in a row!</p>
+  <button class="btn btn-gold" onclick="closeWin()" style="font-size:16px;padding:14px 32px;">Keep Playing 🎉</button>
+</div>
+
+</div><!-- #app -->
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────
+const TYPES = {
+  sim: { name: 'Simile',        emoji: '🔵', color: 'sim', short: 'SIM',  desc: 'Comparison using like or as' },
+  met: { name: 'Metaphor',      emoji: '🟣', color: 'met', short: 'MET',  desc: 'Saying something IS something else' },
+  hyp: { name: 'Hyperbole',     emoji: '🔴', color: 'hyp', short: 'HYP',  desc: 'Extreme exaggeration' },
+  per: { name: 'Personification',emoji: '🟢', color: 'per', short: 'PER', desc: 'Giving human traits to non-human' },
+  idi: { name: 'Idiom',         emoji: '🔷', color: 'idi', short: 'IDI',  desc: 'Phrase with non-literal meaning' },
+  all: { name: 'Alliteration',  emoji: '🩷', color: 'all', short: 'ALL',  desc: 'Repeating beginning consonant sounds' },
+  oni: { name: 'Onomatopoeia',  emoji: '🟡', color: 'oni', short: 'ONO',  desc: 'Words that sound like the thing' },
+};
+
+const PASSAGES = [
+  { id:1,  type:'sim', text: '"The old house creaked like a ship lost at sea."',       answer:'Simile — the creaking is compared to a ship\'s groaning, using "like." It helps us imagine the house is old and unsteady.', discussion:['What two things are being compared?','What feeling does this comparison create?','Can you rewrite it as a metaphor?'] },
+  { id:2,  type:'met', text: '"Her laughter was sunshine filling every corner of the room."', answer:'Metaphor — laughter is called sunshine, no "like/as." It means her laugh made everyone feel warm and happy.', discussion:['Why is sunshine a good comparison for laughter?','How would the meaning change if we said "her laughter was a thunderstorm"?','Create your own metaphor for a friend\'s laughter.'] },
+  { id:3,  type:'hyp', text: '"I\'ve told you a million times to clean your room!"', answer:'Hyperbole — nobody literally says something a million times. The exaggeration shows how frustrated the speaker is.', discussion:['Is this really true? How do you know?','Why do people use hyperbole instead of just saying "many times"?','Share a hyperbole you\'ve heard at home.'] },
+  { id:4,  type:'per', text: '"The wind whispered secrets through the pine trees."', answer:'Personification — wind can\'t actually whisper or keep secrets. Giving it that human ability makes the forest feel mysterious and alive.', discussion:['What human action is the wind given?','How does this change the mood of the description?','What other weather could you personify?'] },
+  { id:5,  type:'idi', text: '"After the test she was on cloud nine all afternoon."', answer:'Idiom — "on cloud nine" doesn\'t literally mean floating on a cloud. It means she was extremely happy.', discussion:['What does "on cloud nine" really mean?','Can you think of another idiom that means happy?','Why are idioms sometimes confusing for new English learners?'] },
+  { id:6,  type:'all', text: '"Peter Parker picked a pack of perfectly pointed pencils."', answer:'Alliteration — most words start with the "P" sound. This creates a fun, rhythmic effect that\'s easy to remember.', discussion:['How many P-words can you count?','Where do you usually see alliteration (ads, poems, tongue twisters)?','Create your own alliterative sentence using your name.'] },
+  { id:7,  type:'oni', text: '"The bacon sizzled and popped in the hot pan."', answer:'Onomatopoeia — "sizzled" and "popped" are words that sound like the actual sounds bacon makes. This makes the writing feel and sound real.', discussion:['Which words are onomatopoeia?','How do these words affect what you imagine?','List 5 other onomatopoeia words.'] },
+  { id:8,  type:'sim', text: '"His smile was as wide as a canyon."', answer:'Simile — smile is compared to a canyon using "as…as." It means his smile was enormous and impressive.', discussion:['What does a canyon look like? How does that help describe his smile?','How is this different from a metaphor?','Write a simile for something you see in the classroom.'] },
+  { id:9,  type:'met', text: '"The classroom was a zoo by the last bell."', answer:'Metaphor — the classroom is called a zoo, meaning it was chaotic and noisy, full of energy like wild animals.', discussion:['Why is a zoo a perfect comparison for a chaotic classroom?','Is this a positive or negative image? How do you know?','What other place could the classroom be compared to?'] },
+  { id:10, type:'hyp', text: '"I am so hungry I could eat a whole elephant!"', answer:'Hyperbole — eating a whole elephant is impossible. It\'s an exaggeration to say the person is extremely hungry.', discussion:['What\'s the real meaning being expressed?','Does hyperbole always involve food? Can you think of other examples?','Make up your own hyperbole about being tired.'] },
+  { id:11, type:'per', text: '"The old clock on the wall grumbled every hour."', answer:'Personification — clocks can\'t grumble; that\'s a human emotion. This makes the clock seem unhappy and annoyed.', discussion:['What feeling does "grumbled" give the clock?','How would the description change if the author said "ticked"?','Find something in this room and personify it.'] },
+  { id:12, type:'idi', text: '"Don\'t spill the beans before her surprise party!"', answer:'Idiom — "spill the beans" means to reveal a secret, not to literally knock over a container of beans.', discussion:['What would happen if we took this literally?','How can you figure out an idiom\'s meaning from context?','Think of an idiom you use with your family.'] },
+  { id:13, type:'all', text: '"Sally sells seashells by the seashore."', answer:'Alliteration — the S sound repeats at the start of nearly every word. This famous tongue twister uses alliteration for musical effect.', discussion:['Try saying it fast three times — what happens?','What effect does repeating sounds create in poems?','Can you write one for your own name?'] },
+  { id:14, type:'oni', text: '"The bees buzzed and hummed around the flower garden."', answer:'Onomatopoeia — "buzzed" and "hummed" copy the sounds bees actually make. These words bring the scene to life with sound.', discussion:['Close your eyes. Can you "hear" this sentence?','Why do authors use sound words instead of just saying "made noise"?','What other animals have onomatopoeia words?'] },
+  { id:15, type:'sim', text: '"The new student was as quiet as a shadow."', answer:'Simile — uses "as…as" to compare the student\'s quietness to a shadow. Shadows are silent and barely noticed.', discussion:['What does this comparison tell you about the student?','Is being compared to a shadow positive or negative here?','Compare yourself to a natural thing using "as…as".'] },
+  { id:16, type:'met', text: '"Reading is a magic carpet that takes you anywhere."', answer:'Metaphor — reading is called a magic carpet. This means books can transport your imagination to any place.', discussion:['Why is a magic carpet such a powerful image for reading?','What other objects could represent reading?','Write a metaphor for math or music.'] },
+  { id:17, type:'hyp', text: '"My backpack weighs a thousand pounds today!"', answer:'Hyperbole — a backpack can\'t weigh 1,000 lbs. The exaggeration makes the point that it feels impossibly heavy.', discussion:['What is the speaker really trying to say?','How does this exaggeration make the sentence more interesting than "my backpack is heavy"?','Share a hyperbole about homework.'] },
+  { id:18, type:'per', text: '"The sun smiled down on the children playing below."', answer:'Personification — the sun is given the human ability to smile. This makes the weather feel friendly and warm.', discussion:['What mood does a smiling sun create?','How would it change the mood if the sun "glared" instead?','Personify the moon to create a nighttime scene.'] },
+  { id:19, type:'idi', text: '"When the going gets tough, you just have to bite the bullet."', answer:'Idiom — "bite the bullet" means to endure a painful situation with courage. It does not mean literally biting anything.', discussion:['Where do you think this idiom came from historically?','When would you use this expression in real life?','What idiom would you use to encourage a friend?'] },
+  { id:20, type:'all', text: '"Fireflies flickered faintly in the foggy field."', answer:'Alliteration — the "F" sound repeats across the sentence. It creates a dreamy, flowing rhythm that fits the peaceful scene.', discussion:['How does the repeated F sound feel when you say it aloud?','Does the alliteration match the mood of the scene?','Try writing your own weather scene with alliteration.'] },
+  { id:21, type:'oni', text: '"The thunder boomed and the rain pattered on the roof."', answer:'Onomatopoeia — "boomed" and "pattered" mimic the actual sounds of thunder and rain, making the storm more vivid.', discussion:['Which word goes with thunder and which with rain? Why?','How do these sounds change the mood of the sentence?','Describe a storm using three onomatopoeia words.'] },
+  { id:22, type:'sim', text: '"He ran like a cheetah chasing its prey."', answer:'Simile — his speed is compared to a cheetah using "like." Cheetahs are the fastest land animals, so this is a strong comparison.', discussion:['Why choose a cheetah over a rabbit or horse?','How does the specific animal chosen affect the meaning?','Write a simile for something you are fast or slow at.'] },
+  { id:23, type:'per', text: '"The ancient tree waved its arms at passing cars."', answer:'Personification — trees don\'t have arms and don\'t wave intentionally. This makes the tree seem friendly and aware of its surroundings.', discussion:['What human action does the tree perform?','Does this make the tree seem old, young, friendly, or scary?','Write a sentence personifying your school building.'] },
+  { id:24, type:'met', text: '"His words were daggers, cutting deep into her heart."', answer:'Metaphor — words are called daggers, showing that the things he said were hurtful and painful, like being stabbed.', discussion:['Why is a dagger a powerful metaphor for hurtful words?','What does "cutting deep" add to the metaphor?','Can you think of a gentler metaphor for kind words?'] },
+];
+
+// ── STATE ──────────────────────────────────────────────────────────────────
+let studentName = '';
+let playerCard = []; // 25 cells
+let calledPassages = [];
+let currentPassage = null;
+let pendingCellIdx = null;
+let markedCells = new Set([12]); // center FREE space
+
+// ── NAVIGATION ──────────────────────────────────────────────────────────────
+function showMode() {
+  document.getElementById('mode-screen').style.display = 'flex';
+  document.getElementById('teacher-screen').style.display = 'none';
+  document.getElementById('student-screen').style.display = 'none';
+  document.getElementById('name-screen').style.display = 'none';
+}
+function enterTeacher() {
+  document.getElementById('mode-screen').style.display = 'none';
+  document.getElementById('teacher-screen').style.display = 'block';
+  buildPassageList();
+}
+function enterStudent() {
+  document.getElementById('mode-screen').style.display = 'none';
+  document.getElementById('name-screen').style.display = 'flex';
+  document.getElementById('name-input').focus();
+}
+document.getElementById('name-input').addEventListener('keydown', e => { if(e.key==='Enter') startStudent(); });
+
+function startStudent() {
+  const n = document.getElementById('name-input').value.trim();
+  studentName = n || 'Player';
+  document.getElementById('name-screen').style.display = 'none';
+  document.getElementById('student-screen').style.display = 'block';
+  document.getElementById('student-name-badge').textContent = '⭐ ' + studentName;
+  newCard();
+}
+
+// ── TEACHER ──────────────────────────────────────────────────────────────────
+function buildPassageList() {
+  const list = document.getElementById('passage-list');
+  list.innerHTML = '';
+  PASSAGES.forEach(p => {
+    const t = TYPES[p.type];
+    const div = document.createElement('div');
+    div.className = 'passage-card';
+    div.id = 'pc-' + p.id;
+    div.style.setProperty('--bar-color', getColor(p.type));
+    div.style.cssText += `--bar-color:${getColor(p.type)};`;
+    div.querySelector || true;
+    div.innerHTML = `
+      <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:${getColor(p.type)};border-radius:4px 0 0 4px;"></div>
+      <div class="p-type t-${p.type}">${t.emoji} ${t.name}</div>
+      <div class="p-text">${p.text}</div>
+      <div class="p-meta">Passage #${p.id}</div>
+    `;
+    div.onclick = () => selectPassage(p);
+    list.appendChild(div);
+  });
+}
+
+function selectPassage(p) {
+  currentPassage = p;
+  // mark all cards
+  document.querySelectorAll('.passage-card').forEach(c => c.classList.remove('active'));
+  const card = document.getElementById('pc-' + p.id);
+  if(card) card.classList.add('active');
+  // mark as used
+  if(!calledPassages.includes(p.id)) calledPassages.push(p.id);
+  // update sidebar
+  const t = TYPES[p.type];
+  document.getElementById('active-type').className = 'big-type t-' + p.type;
+  document.getElementById('active-type').textContent = t.emoji + ' ' + t.name;
+  document.getElementById('active-text').textContent = p.text;
+  document.getElementById('active-text').style.cssText = '';
+  document.getElementById('active-answer').style.display = 'block';
+  document.getElementById('active-answer-text').textContent = p.answer;
+  // discussion
+  const db = document.getElementById('discussion-box');
+  db.style.display = 'block';
+  const dp = document.getElementById('discussion-prompts');
+  dp.innerHTML = p.discussion.map(d => `<div class="prompt-item">💡 ${d}</div>`).join('');
+  // called chips
+  updateCalledChips();
+  // progress
+  document.getElementById('t-progress').textContent = calledPassages.length + ' / 24 read';
+  // mark used
+  document.querySelectorAll('.passage-card').forEach(c => {
+    const id = parseInt(c.id.replace('pc-',''));
+    if(calledPassages.includes(id)) c.classList.add('used');
+  });
+  card.classList.remove('used');
+}
+
+function updateCalledChips() {
+  const container = document.getElementById('called-chips');
+  if(calledPassages.length === 0) {
+    container.innerHTML = '<span style="font-size:12px;color:var(--muted);">None yet</span>';
+    return;
+  }
+  container.innerHTML = calledPassages.map(id => {
+    const p = PASSAGES.find(x => x.id === id);
+    const t = TYPES[p.type];
+    return `<span class="called-chip bg-${p.type}">${t.emoji} #${id}</span>`;
+  }).join('');
+}
+
+function getColor(type) {
+  const map = { sim:'#F97316', met:'#8B5CF6', hyp:'#EF4444', per:'#10B981', idi:'#3B82F6', all:'#EC4899', oni:'#F59E0B' };
+  return map[type] || '#888';
+}
+
+// ── STUDENT CARD ──────────────────────────────────────────────────────────────
+const ALL_TYPES = Object.keys(TYPES);
+
+function shuffle(arr) {
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+function newCard() {
+  markedCells = new Set([12]);
+  // Generate 24 cells (5x5 minus FREE center) with balanced types
+  const cells = [];
+  // Repeat types to fill 24 slots, balanced
+  const pool = [];
+  ALL_TYPES.forEach(t => { for(let i=0;i<4;i++) pool.push(t); }); // 7*4=28, take 24
+  const shuffled = shuffle(pool).slice(0,24);
+  // Inject before and after center
+  for(let i=0;i<25;i++) {
+    if(i===12) cells.push({ type:'FREE' });
+    else cells.push({ type: shuffled[i < 12 ? i : i-1] });
+  }
+  playerCard = cells;
+  renderCard();
+  buildLegend();
+  updateCounter();
+}
+
+function renderCard() {
+  const grid = document.getElementById('bingo-grid');
+  grid.innerHTML = '';
+  playerCard.forEach((cell, idx) => {
+    const div = document.createElement('div');
+    div.className = 'bingo-cell' + (cell.type === 'FREE' ? ' free marked' : '');
+    div.dataset.idx = idx;
+    if(cell.type === 'FREE') {
+      div.innerHTML = '<span class="star">⭐</span>';
+    } else {
+      const t = TYPES[cell.type];
+      div.innerHTML = `<div class="cell-emoji">${t.emoji}</div><div class="cell-type t-${cell.type}">${t.name}</div>`;
+      if(markedCells.has(idx)) div.classList.add('marked');
+      div.onclick = () => clickCell(idx);
+    }
+    grid.appendChild(div);
+  });
+}
+
+function buildLegend() {
+  const bar = document.getElementById('legend-bar');
+  bar.innerHTML = Object.entries(TYPES).map(([k,v]) =>
+    `<span class="legend-pill bg-${k}">${v.emoji} ${v.name}</span>`
+  ).join('');
+}
+
+function clickCell(idx) {
+  if(markedCells.has(idx)) return;
+  pendingCellIdx = idx;
+  const cell = playerCard[idx];
+  const t = TYPES[cell.type];
+  document.getElementById('modal-title').textContent = `Identify: ${t.emoji} ${t.name}?`;
+  const cp = currentPassage;
+  const pdEl = document.getElementById('modal-passage-text');
+  if(cp) {
+    pdEl.textContent = cp.text;
+  } else {
+    pdEl.textContent = 'Listen to the passage your teacher is reading right now.';
+  }
+  document.getElementById('modal-explanation').value = '';
+  document.getElementById('mark-modal').classList.add('open');
+  setTimeout(() => document.getElementById('modal-explanation').focus(), 100);
+}
+
+function closeModal() {
+  document.getElementById('mark-modal').classList.remove('open');
+  pendingCellIdx = null;
+}
+
+function confirmMark() {
+  if(pendingCellIdx === null) return;
+  markedCells.add(pendingCellIdx);
+  closeModal();
+  renderCard();
+  updateCounter();
+  checkBingo();
+}
+
+function updateCounter() {
+  document.getElementById('marked-counter').textContent = (markedCells.size) + ' marked';
+}
+
+function checkBingo() {
+  const lines = [
+    [0,1,2,3,4],[5,6,7,8,9],[10,11,12,13,14],[15,16,17,18,19],[20,21,22,23,24], // rows
+    [0,5,10,15,20],[1,6,11,16,21],[2,7,12,17,22],[3,8,13,18,23],[4,9,14,19,24], // cols
+    [0,6,12,18,24],[4,8,12,16,20], // diagonals
+  ];
+  for(const line of lines) {
+    if(line.every(i => markedCells.has(i))) {
+      // highlight line
+      line.forEach(i => {
+        const el = document.querySelector(`.bingo-cell[data-idx="${i}"]`);
+        if(el) el.classList.add('bingo-line');
+      });
+      document.getElementById('win-message').textContent = `Amazing work, ${studentName}! Five in a row! 🌟`;
+      document.getElementById('win-overlay').classList.add('open');
+      return;
+    }
+  }
+}
+
+function closeWin() {
+  document.getElementById('win-overlay').classList.remove('open');
+}
+
+// Init
+showMode();
+</script>
+</body>
+</html>
